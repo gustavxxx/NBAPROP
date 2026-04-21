@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBA Matchup Stack</title>
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root, [data-theme="light"] { --text-xs:clamp(.75rem,.7rem + .25vw,.875rem); --text-sm:clamp(.875rem,.8rem + .35vw,1rem); --text-base:clamp(1rem,.95rem + .25vw,1.125rem); --text-lg:clamp(1.125rem,1rem + .75vw,1.5rem); --text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem); --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-5:1.25rem; --space-6:1.5rem; --space-8:2rem; --space-12:3rem; --color-bg:#f7f6f2; --color-surface:#f9f8f5; --color-surface-2:#fbfbf9; --color-surface-offset:#f3f0ec; --color-text:#28251d; --color-text-muted:#6f6c66; --color-text-faint:#9d9a93; --color-text-inverse:#f9f8f4; --color-primary:#01696f; --color-primary-hover:#0c4e54; --color-blue:#006494; --color-success:#437a22; --color-warning:#964219; --color-error:#a12c7b; --radius-sm:.375rem; --radius-md:.5rem; --radius-lg:.75rem; --radius-xl:1rem; --radius-full:9999px; --font-body:'Satoshi','Inter',sans-serif; --shadow-sm:0 1px 2px oklch(.2 .01 80 / .06); }
+    [data-theme="dark"] { --color-bg:#171614; --color-surface:#1c1b19; --color-surface-2:#201f1d; --color-surface-offset:#1d1c1a; --color-text:#cdccca; --color-text-muted:#999792; --color-text-faint:#706f6c; --color-text-inverse:#2b2a28; --color-primary:#4f98a3; --color-primary-hover:#227f8b; --color-blue:#5591c7; --color-success:#6daa45; --color-warning:#bb653b; --color-error:#d163a7; --shadow-sm:0 1px 2px oklch(0 0 0 / .2); }
+    *{box-sizing:border-box;margin:0;padding:0} body{font-family:var(--font-body);font-size:var(--text-base);background:var(--color-bg);color:var(--color-text);line-height:1.55} button,input,select{font:inherit;color:inherit} button{cursor:pointer;border:none;background:none} input,select{width:100%;min-height:46px;padding:0 .9rem;border-radius:var(--radius-md);border:1px solid color-mix(in oklab,var(--color-text) 10%,transparent);background:var(--color-surface-2)} img,svg,canvas{display:block;max-width:100%;height:auto} :focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:var(--radius-sm)}
+    .app{display:grid;grid-template-columns:300px 1fr;min-height:100vh}.sidebar{padding:var(--space-6);background:linear-gradient(180deg,var(--color-surface),var(--color-surface-offset));border-right:1px solid color-mix(in oklab,var(--color-text) 10%,transparent)}.main{display:flex;flex-direction:column}.header{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);padding:var(--space-4) var(--space-6);border-bottom:1px solid color-mix(in oklab,var(--color-text) 10%,transparent);background:color-mix(in oklab,var(--color-surface) 84%,transparent);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}.content{padding:var(--space-6);display:grid;gap:var(--space-4)}
+    .brand{display:flex;gap:var(--space-3);align-items:center;margin-bottom:var(--space-8)} .logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in oklab,var(--color-primary) 18%,var(--color-surface-2));color:var(--color-primary)} .brand h1{font-size:var(--text-lg);font-weight:900;letter-spacing:-.04em}.brand p,.muted{color:var(--color-text-muted)} .nav{display:grid;gap:var(--space-2)} .nav button{padding:.85rem 1rem;border-radius:var(--radius-lg);text-align:left}.nav button.active,.nav button:hover{background:var(--color-surface-2)}
+    .search{flex:1;max-width:520px;display:flex;align-items:center;gap:var(--space-3);padding:.2rem .2rem .2rem 1rem;border:1px solid color-mix(in oklab,var(--color-text) 10%,transparent);border-radius:var(--radius-full);background:var(--color-surface)} .search input{flex:1;background:transparent;border:none;outline:none;min-height:40px;padding:0} .top-actions{display:flex;gap:var(--space-3)} .icon-btn,.primary,.secondary{min-height:44px;border-radius:var(--radius-full)} .icon-btn{width:44px;border:1px solid color-mix(in oklab,var(--color-text) 10%,transparent);background:var(--color-surface)} .primary{padding:0 1rem;background:var(--color-primary);color:var(--color-text-inverse);font-weight:700} .secondary{padding:0 1rem;background:var(--color-surface);border:1px solid color-mix(in oklab,var(--color-text) 10%,transparent)}
+    .hero{display:flex;justify-content:space-between;gap:var(--space-6);align-items:end}.hero h2{font-size:var(--text-xl);font-weight:900;letter-spacing:-.05em;margin-bottom:var(--space-2)} .hero p{max-width:72ch;color:var(--color-text-muted)} .tag{display:inline-flex;align-items:center;padding:0 .8rem;height:30px;border-radius:var(--radius-full);background:color-mix(in oklab,var(--color-primary) 16%,var(--color-surface));color:var(--color-primary);font-size:var(--text-xs);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .grid-4,.grid-2,.grid-main{display:grid;gap:var(--space-4)} .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))} .grid-2{grid-template-columns:1.1fr .9fr} .grid-main{grid-template-columns:1.2fr .8fr} .card{background:var(--color-surface);border:1px solid color-mix(in oklab,var(--color-text) 10%,transparent);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);padding:var(--space-5)} .card h3{font-size:var(--text-lg);margin-bottom:var(--space-2)} .kpi .value{font-size:var(--text-xl);font-weight:900;letter-spacing:-.04em;margin-top:var(--space-2)}
+    .stack{display:grid;gap:var(--space-3)} .row{display:flex;justify-content:space-between;gap:var(--space-3);align-items:center;padding:.9rem 1rem;border-radius:var(--radius-lg);background:var(--color-surface-2)} .form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)} label{display:block;font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.12em;color:var(--color-text-faint);margin-bottom:var(--space-2)} .actions{display:flex;gap:var(--space-3);margin-top:1rem;flex-wrap:wrap}
+    .table-wrap{overflow:auto} table{width:100%;border-collapse:collapse} th,td{padding:.8rem .65rem;border-bottom:1px solid color-mix(in oklab,var(--color-text) 8%,transparent);text-align:left;font-size:var(--text-sm)} th{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.1em;color:var(--color-text-faint)} pre{overflow:auto;padding:1rem;border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid color-mix(in oklab,var(--color-text) 8%,transparent);font-size:.85rem;line-height:1.5}.status{padding:1rem;border-radius:var(--radius-lg);background:color-mix(in oklab,var(--color-primary) 10%,var(--color-surface-2))}.good{color:var(--color-success)} .warn{color:var(--color-warning)} .bad{color:var(--color-error)}
+    @media (max-width: 1100px){.app{grid-template-columns:1fr}.sidebar{border-right:none;border-bottom:1px solid color-mix(in oklab,var(--color-text) 10%,transparent)}.grid-4,.grid-2,.grid-main,.form-grid,.hero{grid-template-columns:1fr;display:grid}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo" aria-label="NBA Matchup Stack logo"><svg viewBox="0 0 48 48" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 35 18 13l10 14 11-17"/><circle cx="18" cy="13" r="2.5" fill="currentColor" stroke="none"/><circle cx="28" cy="27" r="2.5" fill="currentColor" stroke="none"/><circle cx="39" cy="10" r="2.5" fill="currentColor" stroke="none"/></svg></div><div><h1>NBA Matchup Stack</h1><p>Backtesting enabled</p></div></div>
+      <nav class="nav" aria-label="Primary"><button class="active">Dashboard</button><button>Projection</button><button>Backtest</button><button>History</button></nav>
+    </aside>
+    <div class="main">
+      <header class="header">
+        <div class="search"><input id="apiBase" value="" aria-label="API base URL" placeholder="Leave blank to use same origin"></div>
+        <div class="top-actions"><button class="secondary" id="healthBtn">Check health</button><button class="icon-btn" data-theme-toggle aria-label="Switch theme"></button></div>
+      </header>
+      <main class="content">
+        <section class="hero"><div><h2>Stored projections and backtesting workflow</h2><p>You can now create a projection, save it into Postgres, settle it later with the actual stat result, and monitor aggregate hit rate and average edge from the dashboard.</p></div><span class="tag">Postgres enabled</span></section>
+        <section class="grid-4">
+          <article class="card kpi"><div class="muted">Health</div><div class="value" id="healthValue">—</div><div class="muted" id="healthSub">Waiting</div></article>
+          <article class="card kpi"><div class="muted">Saved projections</div><div class="value" id="savedCount">0</div><div class="muted">Tracked in Postgres</div></article>
+          <article class="card kpi"><div class="muted">Settled</div><div class="value" id="settledCount">0</div><div class="muted">Ready for backtest</div></article>
+          <article class="card kpi"><div class="muted">Hit rate</div><div class="value" id="hitRateValue">—</div><div class="muted">From settled picks</div></article>
+        </section>
+        <section class="grid-2">
+          <article class="card">
+            <h3>Projection controls</h3>
+            <div class="form-grid">
+              <div><label>Team</label><select id="teamSelect"><option value="">Select team</option></select></div>
+              <div><label>Player</label><select id="playerSelect"><option value="">Select player</option></select></div>
+              <div><label>Market</label><select id="marketSelect"><option value="points">Points</option><option value="rebounds">Rebounds</option><option value="assists">Assists</option><option value="threes">Threes</option></select></div>
+              <div><label>Line</label><input id="lineInput" type="number" step="0.5" value="27.5"></div>
+              <div><label>Odds over</label><input id="oddsInput" type="number" step="1" value="-115"></div>
+              <div><label>Seasons CSV</label><input id="seasonsInput" value="2025,2026"></div>
+              <div><label>Opponent boost</label><input id="oppBoostInput" type="number" step="0.1" value="0"></div>
+              <div><label>Context boost</label><input id="contextBoostInput" type="number" step="0.1" value="0"></div>
+            </div>
+            <div class="actions"><button class="primary" id="bootstrapBtn">Bootstrap app</button><button class="secondary" id="runProjectionBtn">Run projection</button><button class="secondary" id="saveProjectionBtn">Save projection</button></div>
+            <div class="status" id="statusBox">Bootstrap the app to load teams and players.</div>
+          </article>
+          <article class="card">
+            <h3>Settlement</h3>
+            <div class="form-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+              <div><label>Projection ID</label><input id="projectionIdInput" type="number" placeholder="Saved projection ID"></div>
+              <div><label>Actual result</label><input id="resultValueInput" type="number" step="0.1" placeholder="e.g. 31"></div>
+            </div>
+            <div class="actions"><button class="secondary" id="settleProjectionBtn">Settle projection</button><button class="secondary" id="refreshBacktestBtn">Refresh backtest</button><button class="secondary" id="refreshAllBtn">Refresh all</button></div>
+          </article>
+        </section>
+        <section class="grid-main">
+          <article class="card"><h3>Projection result</h3><canvas id="projectionChart" height="220"></canvas><div class="stack" id="projectionFacts" style="margin-top:1rem"></div></article>
+          <article class="card"><h3>Backtest summary</h3><div class="stack" id="backtestSummary"></div></article>
+        </section>
+        <section class="grid-2">
+          <article class="card"><h3>Saved projections</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Player</th><th>Market</th><th>Edge</th><th>Result</th></tr></thead><tbody id="historyTable"></tbody></table></div></article>
+          <article class="card"><h3>Raw response</h3><pre id="rawOutput">No data yet.</pre></article>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    const els = {
+      apiBase: document.getElementById('apiBase'), teamSelect: document.getElementById('teamSelect'), playerSelect: document.getElementById('playerSelect'), marketSelect: document.getElementById('marketSelect'), lineInput: document.getElementById('lineInput'), oddsInput: document.getElementById('oddsInput'), seasonsInput: document.getElementById('seasonsInput'), oppBoostInput: document.getElementById('oppBoostInput'), contextBoostInput: document.getElementById('contextBoostInput'), projectionIdInput: document.getElementById('projectionIdInput'), resultValueInput: document.getElementById('resultValueInput'), statusBox: document.getElementById('statusBox'), rawOutput: document.getElementById('rawOutput'), healthValue: document.getElementById('healthValue'), healthSub: document.getElementById('healthSub'), savedCount: document.getElementById('savedCount'), settledCount: document.getElementById('settledCount'), hitRateValue: document.getElementById('hitRateValue'), projectionFacts: document.getElementById('projectionFacts'), backtestSummary: document.getElementById('backtestSummary'), historyTable: document.getElementById('historyTable')
+    };
+    const state = { teams: [], players: [], latestProjection: null, chart: null };
+    function api(path){ const base = els.apiBase.value.trim().replace(/\/$/, ''); return `${base}${path}`; }
+    function setStatus(msg, tone=''){ els.statusBox.className = `status ${tone}`.trim(); els.statusBox.textContent = msg; }
+    function setRaw(data){ els.rawOutput.textContent = JSON.stringify(data, null, 2); }
+    async function request(path, options={}){ const r = await fetch(api(path), { headers:{ 'Content-Type':'application/json' }, ...options }); const j = await r.json(); setRaw(j); if(!r.ok) throw new Error(j.error || 'Request failed'); return j; }
+    function fillSelect(select, items, value, label, placeholder){ select.innerHTML = `<option value="">${placeholder}</option>` + items.map(item => `<option value="${value(item)}">${label(item)}</option>`).join(''); }
+    async function health(){ const data = await request('/health'); els.healthValue.textContent = data.ok ? 'Online' : 'Offline'; els.healthSub.textContent = `${data.database} + ${data.cache}`; }
+    async function loadTeams(){ const data = await request('/api/teams'); state.teams = data.data || []; fillSelect(els.teamSelect, state.teams, t => t.id, t => t.full_name || t.name, 'Select team'); }
+    async function loadPlayers(){ if(!els.teamSelect.value) throw new Error('Select a team'); const data = await request(`/api/players?teamId=${encodeURIComponent(els.teamSelect.value)}`); state.players = data.data || []; fillSelect(els.playerSelect, state.players, p => p.id, p => `${p.first_name} ${p.last_name}`, 'Select player'); }
+    function renderChart(proj){ const ctx = document.getElementById('projectionChart'); if(state.chart) state.chart.destroy(); state.chart = new Chart(ctx, { type:'bar', data:{ labels:['Projection','Line','Recent5','Recent10','Season'], datasets:[{ data:[proj.projection, proj.line ?? 0, proj.drivers.recent5, proj.drivers.recent10, proj.drivers.season], backgroundColor:['#4f98a3','#bb653b','#6daa45','#5591c7','#8f8f8f'], borderRadius:8 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted').trim() }, grid:{ display:false } }, y:{ ticks:{ color:getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted').trim() }, grid:{ color:'rgba(127,127,127,0.12)' } } } } }); }
+    function renderProjectionFacts(proj){ const facts = [['Projection',proj.projection],['Line',proj.line],['Model over %',proj.modelProbabilityOver],['Implied over %',proj.impliedProbabilityOver],['Edge',proj.edge],['Sigma',proj.sigma]]; els.projectionFacts.innerHTML = facts.map(([k,v]) => `<div class="row"><span>${k}</span><strong>${v ?? '—'}</strong></div>`).join(''); }
+    async function runProjection(){ const player = state.players.find(p => String(p.id) === els.playerSelect.value); if(!player) throw new Error('Select a player'); const params = new URLSearchParams({ playerName:`${player.first_name} ${player.last_name}`, market:els.marketSelect.value, line:els.lineInput.value, oddsOver:els.oddsInput.value, seasons:els.seasonsInput.value, opponentBoost:els.oppBoostInput.value, contextBoost:els.contextBoostInput.value }); const proj = await request(`/api/player/${encodeURIComponent(player.id)}/projection?${params.toString()}`); state.latestProjection = proj; renderChart(proj); renderProjectionFacts(proj); return proj; }
+    async function saveProjection(){ if(!state.latestProjection) throw new Error('Run a projection first'); const saved = await request('/api/projections', { method:'POST', body:JSON.stringify(state.latestProjection) }); els.projectionIdInput.value = saved.id; setStatus(`Saved projection ${saved.id}.`, 'good'); await refreshHistory(); await refreshBacktest(); }
+    async function settleProjection(){ const id = Number(els.projectionIdInput.value); const resultValue = Number(els.resultValueInput.value); if(!id || Number.isNaN(resultValue)) throw new Error('Enter projection ID and actual result'); await request(`/api/projections/${id}/settle`, { method:'POST', body:JSON.stringify({ resultValue }) }); setStatus(`Settled projection ${id}.`, 'good'); await refreshHistory(); await refreshBacktest(); }
+    async function refreshHistory(){ const data = await request('/api/projections?limit=20'); const rows = data.data || []; els.savedCount.textContent = rows.length; els.historyTable.innerHTML = rows.map(r => `<tr><td>${r.id}</td><td>${r.player_name || r.player_id}</td><td>${r.market}</td><td>${r.edge ?? '—'}</td><td>${r.result_value ?? '—'}</td></tr>`).join('') || '<tr><td colspan="5">No saved projections.</td></tr>'; }
+    async function refreshBacktest(){ const summary = await request('/api/backtest/summary'); const settled = summary.settled || 0; els.settledCount.textContent = settled; els.hitRateValue.textContent = summary.hit_rate == null ? '—' : `${(Number(summary.hit_rate) * 100).toFixed(1)}%`; const facts = [['Tracked',summary.total_tracked],['Settled',summary.settled],['Wins',summary.wins],['Losses',summary.losses],['Avg edge',summary.avg_edge],['Hit rate',summary.hit_rate]]; els.backtestSummary.innerHTML = facts.map(([k,v]) => `<div class="row"><span>${k}</span><strong>${v ?? '—'}</strong></div>`).join(''); }
+    async function bootstrap(){ try { await health(); await loadTeams(); if(state.teams[0]) { els.teamSelect.value = String(state.teams[0].id); await loadPlayers(); } await refreshHistory(); await refreshBacktest(); setStatus('Bootstrap complete. Run and save projections to start backtesting.', 'good'); } catch(error){ setStatus(error.message, 'bad'); } }
+    function initTheme(){const t=document.querySelector('[data-theme-toggle]'),r=document.documentElement;let d=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';r.setAttribute('data-theme',d);const draw=()=>{t.innerHTML=d==='dark'?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'};draw();t.addEventListener('click',()=>{d=d==='dark'?'light':'dark';r.setAttribute('data-theme',d);draw();});}
+    document.getElementById('healthBtn').addEventListener('click', () => health().then(() => setStatus('Health check passed.','good')).catch(err => setStatus(err.message,'bad')));
+    document.getElementById('bootstrapBtn').addEventListener('click', bootstrap);
+    document.getElementById('runProjectionBtn').addEventListener('click', () => runProjection().then(() => setStatus('Projection complete.','good')).catch(err => setStatus(err.message,'bad')));
+    document.getElementById('saveProjectionBtn').addEventListener('click', () => saveProjection().catch(err => setStatus(err.message,'bad')));
+    document.getElementById('settleProjectionBtn').addEventListener('click', () => settleProjection().catch(err => setStatus(err.message,'bad')));
+    document.getElementById('refreshBacktestBtn').addEventListener('click', () => refreshBacktest().then(() => refreshHistory()).then(() => setStatus('Backtest refreshed.','good')).catch(err => setStatus(err.message,'bad')));
+document.getElementById('schedulerStatusBtn').addEventListener('click', async () => { try { const data = await request('/api/scheduler/status'); setStatus(`Scheduler: ${data.activeJobs || 0} jobs running`, 'good'); } catch(err) { setStatus('Scheduler check failed: ' + err.message, 'bad'); } });
+document.getElementById('refreshAllBtn').addEventListener('click', async () => { try { await bootstrap(); await refreshHistory(); await refreshBacktest(); setStatus('All data refreshed.','good'); } catch(err) { setStatus(err.message,'bad'); } });
+    els.teamSelect.addEventListener('change', () => loadPlayers().catch(err => setStatus(err.message,'bad')));
+    initTheme();
+  </script>
+</body>
+</html>
